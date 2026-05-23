@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: inventory-consumer
+
+# =================================================
+#             KAFKA CONFIGURATION
+# =================================================
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      retries: 5
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    consumer:
+      group-id: inventory-consumer-group-v1
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      enable-auto-commit: false
+      properties:
+        spring.json.trusted.packages: "com.jk.kafka.inventoryconsumer.dto"
+    listener:
+      ack-mode: MANUAL_IMMEDIATE
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+      missing-topics-fatal: false
+
+kafka:
+  topics:
+    orders: orders.v1
+    orders-dlt: orders.v1.DLT
+    inventory-reserved: inventory-reserved.v1
+    inventory-failed: inventory-failed.v1
+    result-partitions: 3
+    result-replicas: 1

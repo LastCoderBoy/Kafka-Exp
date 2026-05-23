@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: order-api
+
+# ========================================
+#         KAFKA CONFIGURATIONS
+# ========================================
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      retries: 5
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+kafka:
+  topics:
+    orders: orders.v1
+    orders-partitions: 3
+    orders-replicas: 1    # override to 3 in production
